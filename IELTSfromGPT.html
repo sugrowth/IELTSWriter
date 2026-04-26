@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IELTS Writing Practice</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #5f6f89;
+      --line: #d8deea;
+      --line-strong: #b7c1d4;
+      --blue: #245fc7;
+      --blue-dark: #174a9a;
+      --green: #1f7a4d;
+      --green-bg: #e8f5ee;
+      --amber: #9a6500;
+      --amber-bg: #fff4d6;
+      --red: #b42318;
+      --red-bg: #fff0ee;
+      --shadow: 0 16px 38px rgba(23, 32, 51, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .total-time {
+      flex: 0 0 auto;
+      min-width: 168px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      text-align: right;
+      box-shadow: var(--shadow);
+    }
+
+    .total-time strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .total-time span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .notice {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .task {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .task.is-running {
+      border-color: rgba(36, 95, 199, 0.55);
+    }
+
+    .task.is-warning-time {
+      border-color: rgba(154, 101, 0, 0.5);
+    }
+
+    .task.is-critical-time {
+      border-color: rgba(180, 35, 24, 0.55);
+    }
+
+    .task.is-expired {
+      border-color: rgba(180, 35, 24, 0.55);
+      background: linear-gradient(180deg, #ffffff 0%, #fffafa 100%);
+    }
+
+    .task-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 14px;
+    }
+
+    .task-title {
+      min-width: 0;
+    }
+
+    .task-title h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .task-meta {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .timer-block {
+      text-align: right;
+    }
+
+    .timer {
+      display: block;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .timer.is-warning {
+      color: var(--amber);
+    }
+
+    .timer.is-critical {
+      color: var(--red);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .status[data-state="running"] {
+      border-color: rgba(36, 95, 199, 0.35);
+      background: #eef5ff;
+      color: var(--blue);
+    }
+
+    .status[data-state="frozen"] {
+      border-color: rgba(31, 122, 77, 0.3);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .status[data-state="expired"] {
+      border-color: rgba(180, 35, 24, 0.3);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .field-group {
+      min-width: 0;
+    }
+
+    label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .label-note {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      text-align: right;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      resize: vertical;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--text);
+      caret-color: var(--text);
+      outline: none;
+      padding: 11px 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(36, 95, 199, 0.16);
+    }
+
+    textarea::placeholder {
+      color: #8a95a8;
+    }
+
+    textarea:disabled {
+      border-color: #cdd4e1;
+      background: #eef1f6;
+      color: #68758a;
+      cursor: not-allowed;
+    }
+
+    textarea[readonly] {
+      border-color: #c8d2e1;
+      background: #f8fafc;
+    }
+
+    .question-input {
+      min-height: 138px;
+    }
+
+    .answer-input {
+      min-height: 284px;
+    }
+
+    .task.is-frozen .question-input {
+      border-color: rgba(31, 122, 77, 0.45);
+      background: #fbfffd;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .button {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+    }
+
+    .button:focus-visible {
+      outline: 3px solid rgba(36, 95, 199, 0.25);
+      outline-offset: 2px;
+    }
+
+    .button.primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .button.primary:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .button.secondary {
+      border-color: var(--line-strong);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .button.secondary:hover:not(:disabled) {
+      border-color: #8d9bb1;
+      background: #f7f9fc;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .word-count {
+      flex: 0 0 auto;
+      color: var(--amber);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .word-count.is-met {
+      color: var(--green);
+    }
+
+    .task-message {
+      min-height: 22px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .task-message.is-warning {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .task-message.is-danger {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .app-header {
+        display: block;
+      }
+
+      .total-time {
+        margin-top: 14px;
+        text-align: left;
+      }
+
+      .task {
+        padding: 14px;
+      }
+
+      .task-top {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-block {
+        text-align: left;
+      }
+
+      label,
+      .helper-row {
+        display: block;
+      }
+
+      .label-note,
+      .word-count {
+        display: block;
+        margin-top: 4px;
+        text-align: left;
+      }
+
+      .timer {
+        font-size: 28px;
+      }
+
+      .answer-input {
+        min-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="app-header">
+      <div>
+        <h1>IELTS Writing Practice</h1>
+        <p class="subtitle">Computer-based writing simulator for Task 1 letter practice and Task 2 essay practice.</p>
+      </div>
+      <div class="total-time" aria-label="Recommended total writing time">
+        <strong>60 min</strong>
+        <span>Task 1: 20 min, Task 2: 40 min</span>
+      </div>
+    </header>
+
+    <p class="notice">
+      For realistic practice, correction and writing aids are turned off where the browser supports it. If an extension or keyboard still suggests changes, disable it in your browser or device settings.
+    </p>
+
+    <section class="practice-grid" aria-label="IELTS writing tasks">
+      <article class="task" data-task="task1" data-title="Task 1" data-duration="1200" data-target="175">
+        <div class="task-top">
+          <div class="task-title">
+            <h2>Task 1: Letter</h2>
+            <p class="task-meta">Freeze the prompt to start the 20 minute timer.</p>
+          </div>
+          <div class="timer-block">
+            <span class="timer" data-role="timer">20:00</span>
+            <span class="status" data-role="status" data-state="ready">Not started</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="task1-question">
+            Question
+            <span class="label-note">Editable until frozen</span>
+          </label>
+          <textarea
+            id="task1-question"
+            class="question-input"
+            data-role="question"
+            rows="6"
+            placeholder="Paste or type the Task 1 letter question here."
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            writingsuggestions="false"
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
+            data-lt-active="false"
+            inputmode="text"></textarea>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="button primary" data-role="freeze" disabled>Freeze Question</button>
+          <button type="button" class="button secondary" data-role="reset">Reset Task 1</button>
+        </div>
+
+        <p class="task-message" data-role="message" aria-live="polite">Paste or type a question, then freeze it to begin.</p>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="field-group">
+          <label for="task1-answer">
+            Answer
+            <span class="label-note">Locked until the question is frozen</span>
+          </label>
+          <textarea
+            id="task1-answer"
+            class="answer-input"
+            data-role="answer"
+            rows="13"
+            placeholder="Your answer will unlock after you freeze the question."
+            disabled
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            writingsuggestions="false"
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
+            data-lt-active="false"
+            inputmode="text"></textarea>
+          <div class="helper-row">
+            <span data-role="answer-hint">Answer disabled until the question is frozen.</span>
+            <span class="word-count" data-role="word-count">0 / 175 words</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="task" data-task="task2" data-title="Task 2" data-duration="2400" data-target="280">
+        <div class="task-top">
+          <div class="task-title">
+            <h2>Task 2: Essay</h2>
+            <p class="task-meta">Freeze the prompt to start the 40 minute timer.</p>
+          </div>
+          <div class="timer-block">
+            <span class="timer" data-role="timer">40:00</span>
+            <span class="status" data-role="status" data-state="ready">Not started</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="task2-question">
+            Question
+            <span class="label-note">Editable until frozen</span>
+          </label>
+          <textarea
+            id="task2-question"
+            class="question-input"
+            data-role="question"
+            rows="6"
+            placeholder="Paste or type the Task 2 essay question here."
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            writingsuggestions="false"
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
+            data-lt-active="false"
+            inputmode="text"></textarea>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="button primary" data-role="freeze" disabled>Freeze Question</button>
+          <button type="button" class="button secondary" data-role="reset">Reset Task 2</button>
+        </div>
+
+        <p class="task-message" data-role="message" aria-live="polite">Paste or type a question, then freeze it to begin.</p>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="field-group">
+          <label for="task2-answer">
+            Answer
+            <span class="label-note">Locked until the question is frozen</span>
+          </label>
+          <textarea
+            id="task2-answer"
+            class="answer-input"
+            data-role="answer"
+            rows="13"
+            placeholder="Your answer will unlock after you freeze the question."
+            disabled
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            writingsuggestions="false"
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
+            data-lt-active="false"
+            inputmode="text"></textarea>
+          <div class="helper-row">
+            <span data-role="answer-hint">Answer disabled until the question is frozen.</span>
+            <span class="word-count" data-role="word-count">0 / 280 words</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var textAssistanceAttributes = {
+        spellcheck: "false",
+        autocomplete: "off",
+        autocorrect: "off",
+        autocapitalize: "off",
+        writingsuggestions: "false"
+      };
+
+      var wordPattern = createWordPattern();
+      var controllers = [];
+
+      document.querySelectorAll(".task").forEach(function (card) {
+        controllers.push(createTaskController(card));
+      });
+
+      window.addEventListener("beforeunload", function (event) {
+        var hasActiveWork = controllers.some(function (controller) {
+          return controller.hasWork();
+        });
+
+        if (hasActiveWork) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
+
+      window.addEventListener("focus", syncActiveTimers);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          syncActiveTimers();
+        }
+      });
+
+      function syncActiveTimers() {
+        controllers.forEach(function (controller) {
+          controller.syncTimer();
+        });
+      }
+
+      function createTaskController(card) {
+        var title = card.getAttribute("data-title");
+        var duration = Number(card.getAttribute("data-duration"));
+        var target = Number(card.getAttribute("data-target"));
+
+        var question = card.querySelector('[data-role="question"]');
+        var answer = card.querySelector('[data-role="answer"]');
+        var freezeButton = card.querySelector('[data-role="freeze"]');
+        var resetButton = card.querySelector('[data-role="reset"]');
+        var timer = card.querySelector('[data-role="timer"]');
+        var status = card.querySelector('[data-role="status"]');
+        var message = card.querySelector('[data-role="message"]');
+        var answerHint = card.querySelector('[data-role="answer-hint"]');
+        var wordCount = card.querySelector('[data-role="word-count"]');
+
+        var state = {
+          frozen: false,
+          expired: false,
+          remaining: duration,
+          endAt: null,
+          intervalId: null,
+          warnedFiveMinutes: false,
+          warnedFinalMinute: false
+        };
+
+        [question, answer].forEach(applyTextAssistanceControls);
+
+        question.addEventListener("input", function () {
+          if (!state.frozen) {
+            updateFreezeButton();
+            setMessage(question.value.trim() ? "Ready to freeze the question and start the timer." : "Paste or type a question, then freeze it to begin.", "normal");
+          }
+        });
+
+        answer.addEventListener("input", updateWordCount);
+
+        freezeButton.addEventListener("click", function () {
+          freezeQuestion();
+        });
+
+        resetButton.addEventListener("click", function () {
+          resetTask(true);
+        });
+
+        resetTask(false);
+
+        return {
+          hasWork: function () {
+            return Boolean(
+              question.value.trim() ||
+              answer.value.trim() ||
+              state.frozen ||
+              state.remaining !== duration ||
+              state.expired
+            );
+          },
+          syncTimer: function () {
+            tick();
+          }
+        };
+
+        function freezeQuestion() {
+          if (state.frozen) {
+            return;
+          }
+
+          if (!question.value.trim()) {
+            setMessage("Add the question before freezing. The timer starts immediately after freezing.", "warning");
+            question.focus();
+            updateFreezeButton();
+            return;
+          }
+
+          state.frozen = true;
+          state.expired = false;
+          state.remaining = duration;
+          state.endAt = Date.now() + duration * 1000;
+          state.warnedFiveMinutes = false;
+          state.warnedFinalMinute = false;
+
+          question.readOnly = true;
+          answer.disabled = false;
+          answer.readOnly = false;
+          answer.placeholder = "Write your answer here.";
+
+          freezeButton.disabled = true;
+          freezeButton.textContent = "Question Frozen";
+          card.classList.add("is-frozen", "is-running");
+          card.classList.remove("is-expired", "is-warning-time", "is-critical-time");
+          timer.classList.remove("is-warning", "is-critical");
+          setStatus("Running", "running");
+          setMessage("Timer started. The question is locked and the answer box is active.", "normal");
+          answerHint.textContent = "Typing is enabled until time expires or the task is reset.";
+
+          startTimer();
+          updateWordCount();
+          answer.focus();
+        }
+
+        function startTimer() {
+          if (state.intervalId) {
+            clearInterval(state.intervalId);
+          }
+
+          tick();
+          state.intervalId = window.setInterval(tick, 250);
+        }
+
+        function tick() {
+          if (!state.frozen || state.expired) {
+            return;
+          }
+
+          var secondsLeft = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+          state.remaining = secondsLeft;
+          timer.textContent = formatTime(secondsLeft);
+          updateTimeSeverity(secondsLeft);
+
+          if (secondsLeft <= 300 && secondsLeft > 60 && !state.warnedFiveMinutes) {
+            state.warnedFiveMinutes = true;
+            setMessage("5 minutes remaining. Keep your answer focused and complete.", "warning");
+          }
+
+          if (secondsLeft <= 60 && secondsLeft > 0) {
+            timer.setAttribute("aria-label", secondsLeft + " seconds remaining");
+            if (!state.warnedFinalMinute) {
+              state.warnedFinalMinute = true;
+              setMessage("Final minute. Finish cleanly before the answer locks.", "warning");
+            }
+          }
+
+          if (secondsLeft === 0) {
+            expireTask();
+          }
+        }
+
+        function expireTask() {
+          if (state.intervalId) {
+            clearInterval(state.intervalId);
+            state.intervalId = null;
+          }
+
+          state.expired = true;
+          state.remaining = 0;
+          timer.textContent = "00:00";
+          updateTimeSeverity(0);
+          updateWordCount();
+          answer.readOnly = true;
+          answer.disabled = false;
+          answer.setAttribute("aria-disabled", "true");
+          card.classList.remove("is-running");
+          card.classList.add("is-expired");
+          setStatus("Time up", "expired");
+          setMessage(buildFinalWordCountMessage(), "danger");
+          answerHint.textContent = "Time expired. The answer is read-only.";
+        }
+
+        function resetTask(askFirst) {
+          if (askFirst && hasMeaningfulTaskState()) {
+            var confirmed = window.confirm("Reset " + title + "? This will clear the question, answer, timer, and word count.");
+            if (!confirmed) {
+              return;
+            }
+          }
+
+          if (state.intervalId) {
+            clearInterval(state.intervalId);
+          }
+
+          state.frozen = false;
+          state.expired = false;
+          state.remaining = duration;
+          state.endAt = null;
+          state.intervalId = null;
+          state.warnedFiveMinutes = false;
+          state.warnedFinalMinute = false;
+
+          question.value = "";
+          question.readOnly = false;
+          answer.value = "";
+          answer.disabled = true;
+          answer.readOnly = false;
+          answer.removeAttribute("aria-disabled");
+          answer.placeholder = "Your answer will unlock after you freeze the question.";
+
+          freezeButton.textContent = "Freeze Question";
+          card.classList.remove("is-frozen", "is-running", "is-warning-time", "is-critical-time", "is-expired");
+          timer.textContent = formatTime(duration);
+          timer.classList.remove("is-warning", "is-critical");
+          timer.removeAttribute("aria-label");
+          setStatus("Not started", "ready");
+          setMessage("Paste or type a question, then freeze it to begin.", "normal");
+          answerHint.textContent = "Answer disabled until the question is frozen.";
+          updateWordCount();
+          updateFreezeButton();
+        }
+
+        function hasMeaningfulTaskState() {
+          return Boolean(
+            question.value.trim() ||
+            answer.value.trim() ||
+            state.frozen ||
+            state.remaining !== duration ||
+            state.expired
+          );
+        }
+
+        function updateFreezeButton() {
+          freezeButton.disabled = state.frozen || !question.value.trim();
+        }
+
+        function updateWordCount() {
+          var count = countWords(answer.value);
+          wordCount.textContent = count + " / " + target + " words";
+          wordCount.classList.toggle("is-met", count >= target);
+        }
+
+        function updateTimeSeverity(secondsLeft) {
+          var isCritical = secondsLeft > 0 && secondsLeft <= 60;
+          var isWarning = secondsLeft > 60 && secondsLeft <= 300;
+
+          timer.classList.toggle("is-critical", isCritical || secondsLeft === 0);
+          timer.classList.toggle("is-warning", isWarning);
+          card.classList.toggle("is-critical-time", isCritical);
+          card.classList.toggle("is-warning-time", isWarning);
+        }
+
+        function buildFinalWordCountMessage() {
+          var count = countWords(answer.value);
+          var targetStatus = count >= target ? "practice target met" : (target - count) + " words below the practice target";
+          return "Time is up. Final word count: " + count + " / " + target + " words (" + targetStatus + "). The answer is locked; reset this task to practise again.";
+        }
+
+        function setStatus(text, stateName) {
+          status.textContent = text;
+          status.setAttribute("data-state", stateName);
+        }
+
+        function setMessage(text, level) {
+          message.textContent = text;
+          message.classList.toggle("is-warning", level === "warning");
+          message.classList.toggle("is-danger", level === "danger");
+        }
+      }
+
+      function applyTextAssistanceControls(field) {
+        Object.keys(textAssistanceAttributes).forEach(function (name) {
+          field.setAttribute(name, textAssistanceAttributes[name]);
+        });
+        field.setAttribute("data-gramm", "false");
+        field.setAttribute("data-gramm_editor", "false");
+        field.setAttribute("data-enable-grammarly", "false");
+        field.setAttribute("data-lt-active", "false");
+        field.spellcheck = false;
+      }
+
+      function createWordPattern() {
+        try {
+          return new RegExp("[\\p{L}\\p{N}]+(?:['-][\\p{L}\\p{N}]+)*", "gu");
+        } catch (error) {
+          return /[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g;
+        }
+      }
+
+      function countWords(text) {
+        if (!text || !text.trim()) {
+          return 0;
+        }
+
+        var normalized = text.replace(/[\u2018\u2019]/g, "'");
+        wordPattern.lastIndex = 0;
+        var matches = normalized.match(wordPattern);
+        return matches ? matches.length : 0;
+      }
+
+      function formatTime(totalSeconds) {
+        var minutes = Math.floor(totalSeconds / 60);
+        var seconds = totalSeconds % 60;
+        return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+      }
+    }());
+  </script>
+</body>
+</html>
