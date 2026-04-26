@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en" spellcheck="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no">
+  <title>IELTS Writing Practice</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #5f6b7a;
+      --line: #cfd6e3;
+      --line-strong: #9aa6b8;
+      --blue: #0f5db8;
+      --blue-dark: #0b4385;
+      --green: #16794f;
+      --amber: #a15c00;
+      --red: #b42318;
+      --red-bg: #fff1f0;
+      --disabled: #eef2f7;
+      --shadow: 0 14px 34px rgba(25, 38, 62, 0.10);
+      --radius: 8px;
+      --font: Arial, Helvetica, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: var(--font);
+      letter-spacing: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+      letter-spacing: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 14px 24px;
+      color: #ffffff;
+      background: #1d2939;
+      border-bottom: 4px solid #d92d20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: #1d2939;
+      background: #ffffff;
+      border: 2px solid #f3c256;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 28px);
+      line-height: 1.08;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: #d0d5dd;
+      font-size: 13px;
+    }
+
+    .exam-strip {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .strip-item {
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    main {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .task {
+      display: flex;
+      min-width: 0;
+      min-height: calc(100vh - 142px);
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .task-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 18px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task-title {
+      min-width: 0;
+    }
+
+    .task-title h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .timer-block {
+      display: grid;
+      gap: 6px;
+      justify-items: end;
+    }
+
+    .timer {
+      min-width: 106px;
+      padding: 8px 10px;
+      color: var(--blue-dark);
+      background: #eef6ff;
+      border: 1px solid #b8d9ff;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer.warning {
+      color: var(--amber);
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .timer.expired {
+      color: var(--red);
+      background: var(--red-bg);
+      border-color: #f6b6b2;
+    }
+
+    .status {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status.ready {
+      color: var(--green);
+    }
+
+    .status.error,
+    .status.expired {
+      color: var(--red);
+    }
+
+    .task-body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 14px;
+      min-height: 0;
+      flex: 1;
+      padding: 16px 18px 18px;
+    }
+
+    .field {
+      display: flex;
+      min-height: 0;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #344054;
+    }
+
+    .field-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-width: 0;
+      resize: vertical;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      outline: none;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(15, 93, 184, 0.18);
+    }
+
+    textarea[readonly] {
+      color: #1f2937;
+      background: #f8fafc;
+      border-color: var(--line);
+    }
+
+    textarea:disabled {
+      color: #667085;
+      background: var(--disabled);
+      border-color: #d8dee8;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    textarea.invalid {
+      border-color: var(--red);
+      background: #fffafa;
+    }
+
+    .question-input {
+      min-height: 146px;
+      padding: 12px;
+      font-size: 15px;
+    }
+
+    .answer-input {
+      flex: 1;
+      min-height: 340px;
+      padding: 14px;
+      font-size: 17px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .button {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      color: #ffffff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .button.primary:hover:not(:disabled) {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+    }
+
+    .button.secondary {
+      color: #344054;
+      background: #ffffff;
+      border-color: var(--line-strong);
+    }
+
+    .button.secondary:hover:not(:disabled) {
+      background: #f3f6fa;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .word-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 32px;
+    }
+
+    .word-count {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .word-count strong {
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .word-count.ok strong {
+      color: var(--green);
+    }
+
+    .word-count.low strong {
+      color: var(--amber);
+    }
+
+    .progress {
+      width: min(200px, 100%);
+      height: 8px;
+      overflow: hidden;
+      background: #edf1f7;
+      border: 1px solid #d7deea;
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: var(--amber);
+      transition: width 140ms ease, background-color 140ms ease;
+    }
+
+    .progress-bar.ok {
+      background: var(--green);
+    }
+
+    .message {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .message.error {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        position: static;
+        grid-template-columns: 1fr;
+      }
+
+      .exam-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .strip-item {
+        white-space: normal;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .task {
+        min-height: auto;
+      }
+
+      .answer-input {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+      }
+
+      .exam-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .task-header {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-block {
+        justify-items: start;
+      }
+
+      .timer {
+        min-width: 118px;
+      }
+
+      .word-row {
+        grid-template-columns: 1fr;
+      }
+
+      .progress {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">W</div>
+      <div>
+        <h1>IELTS Writing Practice</h1>
+        <p class="subtitle">Computer-based General Training writing drill</p>
+      </div>
+    </div>
+    <div class="exam-strip" aria-label="Practice summary">
+      <div class="strip-item">Task 1: 20 min</div>
+      <div class="strip-item">Task 2: 40 min</div>
+      <div class="strip-item">Answers stop at zero</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace" aria-label="IELTS Writing tasks">
+      <section class="task" data-task="task1">
+        <div class="task-header">
+          <div class="task-title">
+            <h2>Task 1: Letter</h2>
+            <div class="task-meta">
+              <span class="pill">Minimum 150</span>
+              <span class="pill">Target 175</span>
+              <span class="pill">20 minutes</span>
+            </div>
+          </div>
+          <div class="timer-block">
+            <output class="timer" data-role="timer" aria-live="polite">20:00</output>
+            <div class="status" data-role="status">Locked</div>
+          </div>
+        </div>
+
+        <div class="task-body">
+          <div class="field">
+            <div class="field-row">
+              <label for="task1-question">Question</label>
+              <div class="controls">
+                <button class="button primary" type="button" data-action="freeze">Freeze Question</button>
+                <button class="button secondary" type="button" data-action="reset">Reset Task</button>
+              </div>
+            </div>
+            <textarea id="task1-question" class="question-input" data-role="question" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="Paste or type the Task 1 question here."></textarea>
+            <div class="message" data-role="message"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="task1-answer">Answer</label>
+              <span class="field-hint">Enabled after freeze</span>
+            </div>
+            <textarea id="task1-answer" class="answer-input" data-role="answer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" disabled placeholder="Your Task 1 answer appears here after the question is frozen."></textarea>
+            <div class="word-row">
+              <output class="word-count" data-role="word-count"><strong>0</strong> words / target 175</output>
+              <div class="progress" aria-hidden="true"><div class="progress-bar" data-role="progress"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="task" data-task="task2">
+        <div class="task-header">
+          <div class="task-title">
+            <h2>Task 2: Essay</h2>
+            <div class="task-meta">
+              <span class="pill">Minimum 250</span>
+              <span class="pill">Target 280</span>
+              <span class="pill">40 minutes</span>
+            </div>
+          </div>
+          <div class="timer-block">
+            <output class="timer" data-role="timer" aria-live="polite">40:00</output>
+            <div class="status" data-role="status">Locked</div>
+          </div>
+        </div>
+
+        <div class="task-body">
+          <div class="field">
+            <div class="field-row">
+              <label for="task2-question">Question</label>
+              <div class="controls">
+                <button class="button primary" type="button" data-action="freeze">Freeze Question</button>
+                <button class="button secondary" type="button" data-action="reset">Reset Task</button>
+              </div>
+            </div>
+            <textarea id="task2-question" class="question-input" data-role="question" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="Paste or type the Task 2 question here."></textarea>
+            <div class="message" data-role="message"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="task2-answer">Answer</label>
+              <span class="field-hint">Enabled after freeze</span>
+            </div>
+            <textarea id="task2-answer" class="answer-input" data-role="answer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="none" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" disabled placeholder="Your Task 2 answer appears here after the question is frozen."></textarea>
+            <div class="word-row">
+              <output class="word-count" data-role="word-count"><strong>0</strong> words / target 280</output>
+              <div class="progress" aria-hidden="true"><div class="progress-bar" data-role="progress"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var config = {
+        task1: {
+          durationSeconds: 20 * 60,
+          targetWords: 175,
+          initialLabel: "20:00"
+        },
+        task2: {
+          durationSeconds: 40 * 60,
+          targetWords: 280,
+          initialLabel: "40:00"
+        }
+      };
+
+      var states = {};
+
+      function qs(root, selector) {
+        return root.querySelector(selector);
+      }
+
+      function formatTime(totalSeconds) {
+        var safeSeconds = Math.max(0, Math.ceil(totalSeconds));
+        var minutes = Math.floor(safeSeconds / 60);
+        var seconds = safeSeconds % 60;
+        return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+      }
+
+      function countWords(text) {
+        var matches = text.trim().match(/\S+/g);
+        if (!matches) {
+          return 0;
+        }
+        return matches.filter(function (token) {
+          return /[A-Za-z0-9]/.test(token);
+        }).length;
+      }
+
+      function setMessage(state, text, isError) {
+        state.message.textContent = text;
+        state.message.classList.toggle("error", Boolean(isError));
+      }
+
+      function setStatus(state, text, className) {
+        state.status.textContent = text;
+        state.status.className = "status" + (className ? " " + className : "");
+      }
+
+      function setTimerAppearance(state, remainingSeconds) {
+        state.timer.classList.toggle("expired", remainingSeconds <= 0);
+        state.timer.classList.toggle("warning", remainingSeconds > 0 && remainingSeconds <= 60);
+      }
+
+      function updateWordCount(state) {
+        var words = countWords(state.answer.value);
+        var target = state.options.targetWords;
+        var percent = Math.min(100, Math.round((words / target) * 100));
+        state.wordCount.innerHTML = "<strong>" + words + "</strong> words / target " + target;
+        state.wordCount.classList.toggle("ok", words >= target);
+        state.wordCount.classList.toggle("low", words > 0 && words < target);
+        state.progress.style.width = percent + "%";
+        state.progress.classList.toggle("ok", words >= target);
+      }
+
+      function remainingSeconds(state) {
+        if (!state.endsAt) {
+          return state.options.durationSeconds;
+        }
+        return Math.max(0, (state.endsAt - Date.now()) / 1000);
+      }
+
+      function stopTimer(state) {
+        if (state.intervalId) {
+          window.clearInterval(state.intervalId);
+          state.intervalId = null;
+        }
+      }
+
+      function expireTask(state) {
+        stopTimer(state);
+        state.expired = true;
+        state.answer.disabled = false;
+        state.answer.readOnly = true;
+        state.freezeButton.disabled = true;
+        state.timer.textContent = "00:00";
+        setTimerAppearance(state, 0);
+        setStatus(state, "Expired", "expired");
+        setMessage(state, "Time finished. The answer box is read-only, but you can still select and copy it.", true);
+      }
+
+      function tick(state) {
+        var remaining = remainingSeconds(state);
+        state.timer.textContent = formatTime(remaining);
+        setTimerAppearance(state, remaining);
+        if (remaining <= 0) {
+          expireTask(state);
+        }
+      }
+
+      function freezeQuestion(state) {
+        if (state.frozen) {
+          return;
+        }
+
+        if (!state.question.value.trim()) {
+          state.question.classList.add("invalid");
+          setStatus(state, "Question needed", "error");
+          setMessage(state, "Enter a question before freezing this task.", true);
+          state.question.focus();
+          return;
+        }
+
+        state.frozen = true;
+        state.expired = false;
+        state.question.readOnly = true;
+        state.freezeButton.disabled = true;
+        state.answer.disabled = false;
+        state.answer.readOnly = false;
+        state.endsAt = Date.now() + state.options.durationSeconds * 1000;
+        setStatus(state, "Writing", "ready");
+        setMessage(state, "Question frozen.", false);
+        tick(state);
+        state.intervalId = window.setInterval(function () {
+          tick(state);
+        }, 250);
+        state.answer.focus();
+      }
+
+      function resetTask(state, skipConfirm) {
+        var hasWork = state.question.value.trim() || state.answer.value.trim() || state.frozen;
+        if (!skipConfirm && hasWork && !window.confirm("Reset this task and clear its question and answer?")) {
+          return;
+        }
+
+        stopTimer(state);
+        state.frozen = false;
+        state.expired = false;
+        state.endsAt = null;
+        state.question.value = "";
+        state.question.readOnly = false;
+        state.question.classList.remove("invalid");
+        state.answer.value = "";
+        state.answer.disabled = true;
+        state.answer.readOnly = false;
+        state.freezeButton.disabled = false;
+        state.timer.textContent = state.options.initialLabel;
+        state.timer.classList.remove("warning", "expired");
+        setStatus(state, "Locked", "");
+        setMessage(state, "", false);
+        updateWordCount(state);
+        state.question.focus();
+      }
+
+      function enforceWritingAssistanceOff(element) {
+        element.spellcheck = false;
+        element.setAttribute("spellcheck", "false");
+        element.setAttribute("autocomplete", "off");
+        element.setAttribute("autocorrect", "off");
+        element.setAttribute("autocapitalize", "none");
+        element.setAttribute("data-gramm", "false");
+        element.setAttribute("data-gramm_editor", "false");
+        element.setAttribute("data-enable-grammarly", "false");
+      }
+
+      function initTask(section) {
+        var taskKey = section.getAttribute("data-task");
+        var state = {
+          key: taskKey,
+          options: config[taskKey],
+          section: section,
+          question: qs(section, "[data-role='question']"),
+          answer: qs(section, "[data-role='answer']"),
+          timer: qs(section, "[data-role='timer']"),
+          status: qs(section, "[data-role='status']"),
+          message: qs(section, "[data-role='message']"),
+          wordCount: qs(section, "[data-role='word-count']"),
+          progress: qs(section, "[data-role='progress']"),
+          freezeButton: qs(section, "[data-action='freeze']"),
+          resetButton: qs(section, "[data-action='reset']"),
+          frozen: false,
+          expired: false,
+          endsAt: null,
+          intervalId: null
+        };
+
+        enforceWritingAssistanceOff(state.question);
+        enforceWritingAssistanceOff(state.answer);
+
+        state.question.addEventListener("input", function () {
+          if (state.question.value.trim()) {
+            state.question.classList.remove("invalid");
+            if (!state.frozen) {
+              setStatus(state, "Locked", "");
+              setMessage(state, "", false);
+            }
+          }
+        });
+
+        state.answer.addEventListener("input", function () {
+          updateWordCount(state);
+        });
+
+        state.freezeButton.addEventListener("click", function () {
+          freezeQuestion(state);
+        });
+
+        state.resetButton.addEventListener("click", function () {
+          resetTask(state, false);
+        });
+
+        updateWordCount(state);
+        states[taskKey] = state;
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-task]"), initTask);
+
+      window.addEventListener("beforeunload", function (event) {
+        var hasWork = Object.keys(states).some(function (key) {
+          var state = states[key];
+          return state.question.value.trim() || state.answer.value.trim();
+        });
+        if (hasWork) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
+    }());
+  </script>
+</body>
+</html>
